@@ -1,7 +1,9 @@
-# Mikio Shirato · Books
+# Books by Mikio Shirato
 
-The author’s standalone poetry bookshelf. GitHub Pages serves the static files from `main`.
+A static GitHub Pages bookshelf. Pages serves the repository root of `main` over HTTPS.
 
-For launch: add only approved public PDFs under `books/` and set the corresponding relative paths in `launch.js`. Add an optional support URL only after it is verified. PDF downloads should remain direct and free.
+- Edit book entries in `content/books.json` and run `node scripts/build.cjs`. Commit the regenerated HTML and sitemap together. No package install or browser JavaScript is required.
+- Do not commit drafts or unpublished material to this public repository. At release, add only confirmed PDFs as `books/<filename>.pdf`, set each `pdf` path, and regenerate. Set a support URL only when the destination has been verified. Excerpts, dates and page counts are optional; add only approved or verified values.
+- Cover and share image assets are in `covers/` and `social/`. The latter are framed versions of the original covers.
 
-Book covers and writing are not licensed for reuse.
+Book covers and writing are not licensed for redistribution. Free access is for reading, not republication.
