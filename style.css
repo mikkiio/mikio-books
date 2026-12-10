@@ -5,3 +5,6 @@
 @media(min-width:701px) and (max-width:950px){.wrap{width:calc(100% - 3rem)}.intro{gap:0 1.6rem}.cover{padding:1.2rem}}
 @media(max-width:700px){.book-detail{grid-template-columns:1fr}.book-detail .cover img{max-width:16rem}.book-copy h1{font-size:clamp(2.4rem,10.2vw,4rem)}.shelf-theme{line-height:1.4}}
 @media(max-width:390px){.wrap{width:calc(100% - 1.6rem)}.intro h1{font-size:clamp(2.4rem,13vw,3.4rem)}.top nav{gap:.2rem .7rem}}
+
+/* Accessible book links and release actions */
+.cover-link{display:block}.book-link,.open-pdf,.dl,.support,.footer a{display:inline-flex;align-items:center;min-height:44px}.book-link{gap:.35em;font-size:.9rem;font-weight:550}.actions{align-items:flex-start;flex-direction:column;gap:.25rem}.cover-link:focus-visible{outline-offset:4px}.reading .open-pdf{margin-right:1rem}.top,.footer{flex-wrap:wrap}

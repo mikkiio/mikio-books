@@ -15,21 +15,25 @@ const person = {'@type':'Person','@id':base+'#mikio-shirato',name:author,url:bas
 const bookUrl = b => base+'books/'+b.slug+'/';
 function bookSchema(b){
  const s={'@type':'Book',name:b.title,url:bookUrl(b),image:base+'covers/'+b.cover+'.webp',author:person,description:b.description,inLanguage:'en',genre:'Poetry'};
- if(b.pdf) s.bookFormat='https://schema.org/EBook';
+ if(b.pdf) { s.bookFormat='https://schema.org/EBook'; s.isAccessibleForFree=true; }
  if(b.date) s.datePublished=b.date;
  if(b.pages) s.numberOfPages=b.pages;
  return s;
 }
 const cover=(b,prefix)=>'<div class="cover '+b.theme+'"><img src="'+prefix+'covers/'+b.cover+'.webp" width="960" height="1536" alt="'+esc('Cover of '+b.title)+'" decoding="async"></div>';
 const info=(b,prefix)=>b.pdf?
- '<a class="dl" href="'+prefix+esc(b.pdf)+'" download>Download free PDF</a>' +
+ '<a class="dl" href="'+prefix+esc(b.pdf)+'" download aria-label="'+esc('Download '+b.title+' as a free PDF')+'">Download free PDF</a> <a class="open-pdf" href="'+prefix+esc(b.pdf)+'">Open PDF in browser</a>' +
  (b.support?'<a class="support" href="'+esc(b.support)+'" rel="noopener noreferrer">Support my writing <span class="quiet">(optional)</span></a>':''):
  '<p class="coming"><strong>Coming soon.</strong> The PDF will be free to download, with no account or email required.</p>';
 function save(file, body){const out=path.join(root,file);fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,body);}
+const seen = new Set();
 for(const b of data){
+ if(seen.has(b.slug)) throw Error('Duplicate book slug: '+b.slug); seen.add(b.slug);
+ if(b.pages != null && (!Number.isInteger(b.pages) || b.pages < 1)) throw Error('Invalid page count');
+ if(b.date && !/^\d{4}-\d{2}-\d{2}$/.test(b.date)) throw Error('Use YYYY-MM-DD for publication date');
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(b.slug)||!['days','man','poet'].includes(b.cover)||!['cream','green','rose'].includes(b.theme)) throw Error('Invalid book entry');
  if(b.pdf && (!/^books\/[a-z0-9-]+\.pdf$/.test(b.pdf)||!fs.existsSync(path.join(root,b.pdf)))) throw Error('Approved PDF must exist at a local books/*.pdf path');
- if(b.support && new URL(b.support).protocol!=='https:') throw Error('Support URL must use HTTPS');
+ if(b.support && !/^https:\/\/ko-fi\.com\/[A-Za-z0-9_-]+\/?$/.test(b.support)) throw Error('Use a verified Ko-fi profile URL');
  const prefix='../../';
  const meta=[b.date?'<div><dt>Publication date</dt><dd><time datetime="'+esc(b.date)+'">'+esc(b.date)+'</time></dd></div>':'',b.pages?'<div><dt>Length</dt><dd>'+esc(b.pages)+' pages</dd></div>':''];
  save('books/'+b.slug+'/index.html',render({title:b.title+' | '+author,desc:b.description,url:bookUrl(b),prefix,key:b.cover,type:'book',alt:'Cover of '+b.title,schema:bookSchema(b),body:
@@ -42,7 +46,7 @@ for(const b of data){
 const desc='The poetry bookshelf of Mikio Shirato. Explore the debut collections and find free PDF editions at launch.';
 save('index.html',render({title:'Books by '+author,desc,url:base,prefix:'./',schema:{'@graph':[person,{'@type':'CollectionPage',name:'Books by '+author,url:base,author:person,mainEntity:{'@type':'ItemList',itemListElement:data.map((b,i)=>({'@type':'ListItem',position:i+1,item:bookSchema(b)}))}}]},body:
  '<section class="intro wrap" aria-labelledby="title"><p class="eyebrow">The poetry bookshelf</p><h1 id="title">Poetry by<br><em>Mikio Shirato.</em></h1><p class="lede">On loving someone from far away, reckoning with the man you hoped to become, and finding the words for someone new.</p></section>\n'+
- '<section id="books" class="wrap library" aria-labelledby="list-title"><div class="section-head"><h2 id="list-title">The books</h2><span>Free PDF editions</span></div><div class="shelf">\n'+data.map(b=>'<article>'+cover(b,'./')+'<p class="shelf-theme">'+esc(b.themeLabel)+'</p><h3><a href="./books/'+b.slug+'/">'+esc(b.title)+'</a></h3><p>'+text(b.description)+'</p><div class="actions"><span class="status">'+(b.pdf?'Free edition available':'Coming soon')+'</span></div></article>').join('\n')+'</div></section>\n'+
+ '<section id="books" class="wrap library" aria-labelledby="list-title"><div class="section-head"><h2 id="list-title">The books</h2><span>Free PDF editions</span></div><div class="shelf">\n'+data.map(b=>'<article><a class="cover-link" href="./books/'+b.slug+'/" aria-label="'+esc('View '+b.title)+'">'+cover(b,'./')+'</a>'+'<p class="shelf-theme">'+esc(b.themeLabel)+'</p><h3><a href="./books/'+b.slug+'/">'+esc(b.title)+'</a></h3><p>'+text(b.description)+'</p><div class="actions"><a class="book-link" href="./books/'+b.slug+'/">About this book <span aria-hidden="true">→</span></a>'+(b.pdf?'<a class="dl" href="./'+esc(b.pdf)+'" download aria-label="'+esc('Download '+b.title+' as a free PDF')+'">Download free PDF</a>':'<span class="status">Coming soon</span>')+'</div></article>').join('\n')+'</div></section>\n'+
  '<section id="about" class="wrap note" aria-labelledby="about-title"><h2 id="about-title">About the author</h2><div><p>Mikio Shirato writes poems about love at a distance, the selves we leave behind, and the small things we remember about people. This is the home of his poetry collections.</p><p class="author-signature">Mikio Shirato</p></div></section>\n'+
  '<section class="wrap note download-note" aria-labelledby="note-title"><h2 id="note-title">Read freely</h2><p>The books are free. When an edition is released, you’ll find a direct PDF download on its book page. No account or email needed.</p></section>'}));
 save('privacy.html',render({title:'Privacy | '+author,desc:'Privacy information for the Mikio Shirato poetry bookshelf.',url:base+'privacy.html',prefix:'./',body:'<article class="wrap plain"><h1>Privacy</h1><p>This site does not ask you to sign up, provide an email, or pay for downloads. It does not include analytics or advertising scripts.</p><p>GitHub Pages hosts the site. GitHub handles information associated with visits as described in its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a>.</p><p>If an optional support link is added later, the provider will handle any information you give it under its own privacy policy.</p><p><a href="./">Return to the bookshelf</a></p></article>'}));
