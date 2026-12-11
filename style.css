@@ -124,3 +124,98 @@
   .catalog-book .actions { grid-column: 2; justify-content: flex-start; padding-block: .1rem .7rem; }
   .author-notes { grid-template-columns: 1fr; }
 }
+
+.note-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  margin-top: .65rem;
+  color: var(--gold);
+}
+.note-link:focus-visible, .about-page a:focus-visible { outline-color: var(--gold); }
+
+/* Book detail and author page */
+.book-detail {
+  grid-template-columns: minmax(12rem, .85fr) minmax(0, 1.4fr);
+  grid-template-areas: "art copy" "art edition";
+  align-content: start;
+  gap: 1.4rem clamp(1.75rem, 5vw, 5rem);
+  padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
+}
+.book-copy { grid-area: copy; padding-top: clamp(.35rem, 2vw, 1.8rem); }
+.book-copy .eyebrow { max-width: none; color: #77444d; }
+.book-copy h1 { text-wrap: balance; }
+.book-copy .book-summary { margin: 0; max-width: 48ch; }
+.book-art { grid-area: art; }
+.book-art .cover {
+  min-height: clamp(22rem, 42vw, 34rem);
+  padding: clamp(1.75rem, 5vw, 4rem);
+  border: 0;
+}
+.book-art .cover img { box-shadow: .35rem .65rem 1.4rem #211c1740; }
+.book-editions { grid-area: edition; min-width: 0; align-self: start; }
+.book-editions .reading {
+  margin-top: 0;
+  padding: clamp(1.25rem, 3vw, 2.15rem);
+  border: 0;
+  background: var(--forest);
+  color: var(--paper);
+}
+.book-editions .reading h2 { font-size: 1.65rem; }
+.book-editions .reading p, .book-editions .reading .quiet {
+  color: #e3e8df;
+  margin: 0;
+  max-width: 48ch;
+}
+.book-editions .reading strong { color: var(--gold); }
+.book-editions .reading .dl { background: var(--gold); color: var(--forest); }
+.book-editions .reading a:focus-visible { outline-color: var(--gold); }
+.book-editions .edition-meta, .book-editions .excerpt { margin-top: 0; margin-bottom: 1.4rem; }
+
+.collection-list { padding-block: 1.4rem; }
+.collection-list h2 { font: normal clamp(1.65rem, 3.2vw, 2.3rem)/1.1 var(--serif); margin: 0 0 1rem; }
+.collection-list ul { display: grid; gap: .65rem; list-style: none; margin: 0; padding: 0; }
+.related { border-top: 1px solid var(--line); margin-bottom: clamp(1rem, 3vw, 2.25rem); }
+.related ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.collection-card {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  gap: .85rem;
+  align-items: center;
+  height: 100%;
+  padding: .5rem .8rem .5rem .5rem;
+  background: #fffbf3;
+  color: var(--ink);
+  border: 1px solid #d6cdbb;
+  text-decoration: none;
+}
+.collection-card .cover { padding: .38rem; border: 0; }
+.collection-card strong { display: block; font: normal 1.24rem/1.15 var(--serif); overflow-wrap: anywhere; }
+.collection-card small { display: block; margin-top: .3rem; color: var(--quiet); }
+.collection-card:hover strong { text-decoration: underline; text-underline-offset: .17em; }
+.collection-arrow { font-size: 1rem; }
+.about-page {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 1px;
+  margin-bottom: 1.2rem;
+  background: #375249;
+  color: var(--paper);
+}
+.about-intro, .about-library { padding: clamp(1.5rem, 4vw, 3.5rem); background: var(--forest); }
+.about-intro { display: grid; align-content: center; }
+.about-intro .eyebrow { color: var(--gold); }
+.about-intro h1 { margin: 0 0 1rem; font: normal clamp(3.35rem, 7vw, 6.55rem)/.88 var(--serif); letter-spacing: -.06em; overflow-wrap: anywhere; }
+.about-intro h1 em { color: var(--gold); }
+.about-intro p:not(.eyebrow) { margin: 0; color: #e3e8df; font: 1.2rem/1.55 var(--serif); }
+.author-notes .profiles { justify-content: flex-start; }
+.author-notes .profiles a:focus-visible { outline-color: var(--gold); }
+
+@media (max-width: 46rem) {
+  .book-detail { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "art" "edition"; }
+  .book-copy { padding-top: 0; }
+  .book-art .cover { min-height: 0; padding: 1rem; }
+  .book-art .cover img { max-width: clamp(9rem, 39vw, 13rem); }
+  .related ul, .about-page { grid-template-columns: 1fr; }
+}
