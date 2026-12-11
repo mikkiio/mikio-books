@@ -7,3 +7,4 @@ A static GitHub Pages bookshelf. Pages serves the repository root of `main` over
 - Cover and share image assets are in `covers/` and `social/`. The latter are framed versions of the original covers.
 
 Book covers and writing are not licensed for redistribution. Free access is for reading, not republication.
+Edit profile destinations in content/social.json and run node scripts/build.cjs. Empty URLs hide the corresponding profiles.
