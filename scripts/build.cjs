@@ -33,13 +33,33 @@ const info=(b,prefix)=>b.pdf?
  '<p class="coming"><strong>Coming soon.</strong> The PDF will be free to download, with no account or email required.</p>';
 function save(file, body){const out=path.join(root,file);fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,body);}
 const seen = new Set();
+const approvedPdfs = new Set();
+const safeKey = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 for(const b of data){
  if(seen.has(b.slug)) throw Error('Duplicate book slug: '+b.slug); seen.add(b.slug);
  if(b.pages != null && (!Number.isInteger(b.pages) || b.pages < 1)) throw Error('Invalid page count');
- if(b.date && !/^\d{4}-\d{2}-\d{2}$/.test(b.date)) throw Error('Use YYYY-MM-DD for publication date');
- if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(b.slug)||!['days','man','poet'].includes(b.cover)||!['cream','green','rose'].includes(b.theme)) throw Error('Invalid book entry');
- if(b.pdf && (!/^books\/[a-z0-9-]+\.pdf$/.test(b.pdf)||!fs.existsSync(path.join(root,b.pdf)))) throw Error('Approved PDF must exist at a local books/*.pdf path');
+ if (b.date) {
+  const date = new Date(b.date + 'T00:00:00Z');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date) || !Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== b.date) {
+   throw Error('Invalid publication date for ' + b.slug + ': ' + b.date);
+  }
+ }
+ if (!safeKey.test(b.slug) || !safeKey.test(b.cover) || !['cream', 'green', 'rose'].includes(b.theme)) throw Error('Invalid book entry: ' + b.slug);
+ for (const asset of ['covers/' + b.cover + '.webp', 'social/' + b.cover + '.jpg']) {
+  if (!fs.statSync(path.join(root, asset), {throwIfNoEntry: false})?.isFile()) throw Error('Missing book artwork: ' + asset);
+ }
+ if(b.pdf && (!/^books\/[a-z0-9-]+\.pdf$/.test(b.pdf)||!fs.statSync(path.join(root,b.pdf), {throwIfNoEntry: false})?.isFile())) throw Error('Approved PDF must exist at a local books/*.pdf path');
  if(b.support && !/^https:\/\/ko-fi\.com\/[A-Za-z0-9_-]+\/?$/.test(b.support)) throw Error('Use a verified Ko-fi profile URL');
+ if (b.pdf) approvedPdfs.add(b.pdf);
+}
+
+for (const entry of fs.readdirSync(path.join(root, 'books'), {recursive: true, withFileTypes: true})) {
+ if (entry.isDirectory() || !/\.pdf$/i.test(entry.name)) continue;
+ const relative = path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/');
+ if (!approvedPdfs.has(relative)) throw Error('PDF has no release entry: ' + relative);
+}
+
+for (const b of data) {
  const prefix='../../';
  const meta=[b.date?'<div><dt>Publication date</dt><dd><time datetime="'+esc(b.date)+'">'+esc(b.date)+'</time></dd></div>':'',b.pages?'<div><dt>Length</dt><dd>'+esc(b.pages)+' pages</dd></div>':''];
  save('books/'+b.slug+'/index.html',render({title:b.title+' | '+author,desc:b.description,url:bookUrl(b),prefix,key:b.cover,type:'book',alt:'Cover of '+b.title,schema:bookSchema(b),body:
@@ -49,13 +69,20 @@ for(const b of data){
  (b.excerpt?'<section class="excerpt"><h2>From the book</h2><blockquote>'+esc(b.excerpt)+'</blockquote></section>':'')+
  '<section class="reading" aria-labelledby="edition-heading"><h2 id="edition-heading">The free edition</h2>'+info(b,prefix)+'</section></div></article>'}));
 }
-const desc='The poetry bookshelf of Mikio Shirato. Explore the debut collections and find free PDF editions at launch.';
+const hasReleasedBooks = data.some(book => book.pdf);
+const desc = hasReleasedBooks
+ ? 'Explore Mikio Shirato’s poetry collections and download available editions as free PDFs.'
+ : 'The poetry bookshelf of Mikio Shirato. Explore the debut collections and find free PDF editions at launch.';
+const editionLabel = hasReleasedBooks ? 'Free PDF editions' : 'Free PDFs at release';
+const releaseNote = hasReleasedBooks
+ ? 'Download available editions directly from their book pages.'
+ : 'Each collection will be available as a free PDF on its book page.';
 save('index.html',render({title:'Books by '+author,desc,url:base,prefix:'./',schema:{'@graph':[person,{'@type':'CollectionPage',name:'Books by '+author,url:base,author:person,mainEntity:{'@type':'ItemList',itemListElement:data.map((b,i)=>({'@type':'ListItem',position:i+1,item:bookSchema(b)}))}}]},body:
  '<section class="hero" aria-labelledby="title"><div class="wrap stage"><div><p class="kicker">Poetry collections</p><h1 id="title">Mikio <br><em>Shirato</em></h1><p class="blurb">Poems about distance, who we hoped to become, and falling in love again.</p>'+follow+'</div><div class="display">'+
- data.map(b=>'<a href="./books/'+b.slug+'/" aria-label="'+esc('View '+b.title)+'">'+cover(b,'./')+'</a>').join('')+'</div></div></section>\n'+
- '<section id="books" class="wrap library" aria-labelledby="list-title"><div class="section-head"><h2 id="list-title">The books</h2><span>Free PDFs at release</span></div><div class="shelf">\n'+data.map(b=>'<article><p class="shelf-theme">'+esc(b.themeLabel)+'</p><h3><a href="./books/'+b.slug+'/">'+esc(b.title)+'</a></h3><p>'+text(b.description)+'</p><div class="actions"><a class="book-link" href="./books/'+b.slug+'/">View book <span aria-hidden="true">→</span></a>'+(b.pdf?'<a class="dl" href="./'+esc(b.pdf)+'" download aria-label="'+esc('Download '+b.title+' as a free PDF')+'">Download free PDF</a>':'<span class="status">Coming soon</span>')+'</div></article>').join('\n')+'</div></section>\n'+
+ data.slice(0, 3).map(b=>'<a href="./books/'+b.slug+'/" aria-label="'+esc('View '+b.title)+'">'+cover(b,'./')+'</a>').join('')+'</div></div></section>\n'+
+ '<section id="books" class="wrap library" aria-labelledby="list-title"><div class="section-head"><h2 id="list-title">The books</h2><span>'+editionLabel+'</span></div><div class="shelf">\n'+data.map(b=>'<article><p class="shelf-theme">'+esc(b.themeLabel)+'</p><h3><a href="./books/'+b.slug+'/">'+esc(b.title)+'</a></h3><p>'+text(b.description)+'</p><div class="actions">'+(b.pdf?'<a class="dl" href="./'+esc(b.pdf)+'" download aria-label="'+esc('Download '+b.title+' as a free PDF')+'">Download free PDF</a>':'<span class="status">Coming soon</span>')+'</div></article>').join('\n')+'</div></section>\n'+
  '<section id="about" class="wrap note" aria-labelledby="about-title"><h2 id="about-title">About the author</h2><div><p>Mikio Shirato writes poems about love at a distance, the selves we leave behind, and the small things we remember about people. This is the home of his poetry collections.</p><p class="author-signature">Mikio Shirato</p></div></section>\n'+
- '<section class="wrap note download-note" aria-labelledby="note-title"><h2 id="note-title">Read freely</h2><p>Each collection will be available as a free PDF on its book page. No account or email needed.</p></section>'}));
+ '<section class="wrap note download-note" aria-labelledby="note-title"><h2 id="note-title">Read freely</h2><p>'+releaseNote+' No account or email needed.</p></section>'}));
 save('privacy.html',render({title:'Privacy | '+author,desc:'Privacy information for the Mikio Shirato poetry bookshelf.',url:base+'privacy.html',prefix:'./',body:'<article class="wrap plain"><h1>Privacy</h1><p>This site does not ask you to sign up, provide an email, or pay for downloads. It does not include analytics or advertising scripts.</p><p>GitHub Pages hosts the site. GitHub handles information associated with visits as described in its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a>.</p><p>If an optional support link is added later, the provider will handle any information you give it under its own privacy policy.</p><p><a href="./">Return to the bookshelf</a></p></article>'}));
 save('404.html',render({title:'Page not found | '+author,desc:'Page not found.',prefix:'/mikio-books/',missing:true,body:'<article class="wrap plain"><p class="eyebrow">Page not found</p><h1>Not on this shelf.</h1><p>That page may have moved. All the books are on the bookshelf.</p><p><a href="/mikio-books/#books">Back to the books</a></p></article>'}));
 save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[base,...data.map(bookUrl),base+'privacy.html'].map(u=>'  <url><loc>'+esc(u)+'</loc></url>').join('\n')+'\n</urlset>\n');
