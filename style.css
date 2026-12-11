@@ -69,3 +69,58 @@
  .book-detail .cover{padding:1rem}
  .book-detail .cover img{max-width:13rem}
 }
+
+/* Illustrated catalog and author notes */
+.library { padding-block: clamp(2.25rem, 6vw, 5rem); }
+.library .section-head { padding-block: 0 .95rem; border-color: var(--forest); }
+.library .shelf { grid-template-columns: 1fr; gap: .65rem; padding-top: 1rem; }
+.library .catalog-book {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, .44fr) minmax(0, 1.65fr) minmax(7.25rem, .4fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.75rem);
+  padding: 0 clamp(1rem, 2.5vw, 2rem) 0 0;
+  border: 1px solid #d6cdbb;
+  background: #fffbf3;
+}
+.catalog-cover { align-self: stretch; display: grid; place-items: center; padding: .85rem; }
+.catalog-cover .cover { width: min(100%, 5.5rem); padding: 0; border: 0; background: none; }
+.catalog-cover img { max-width: none; }
+.catalog-copy { padding-block: .8rem; }
+.catalog-copy p { max-width: 47ch; margin-bottom: 0; }
+.catalog-copy .shelf-theme { margin: 0; font-size: .875rem; }
+.catalog-copy h3 { margin: .35rem 0 .5rem; }
+.catalog-copy h3 a { text-decoration-thickness: 1px; }
+.catalog-copy h3 span { display: inline-block; margin-inline-start: .18em; font: .55em var(--sans); vertical-align: .2em; }
+.catalog-book .actions { margin: 0; justify-content: flex-end; }
+.catalog-book .status { white-space: nowrap; }
+.author-notes {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1px;
+  margin-block-end: 2rem;
+  background: #375249;
+  color: var(--paper);
+}
+.author-notes .note {
+  display: block;
+  margin: 0;
+  border: 0;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: var(--forest);
+}
+.author-notes h2 { margin-bottom: .75rem; font-size: 1.75rem; }
+.author-notes p { color: #e3e8df; }
+.author-notes .author-signature { color: var(--gold); }
+@media (max-width: 44rem) {
+  .library .catalog-book {
+    grid-template-columns: minmax(4.75rem, .53fr) minmax(0, 1.7fr);
+    gap: 0 .9rem;
+    padding-inline-end: .85rem;
+  }
+  .catalog-cover { grid-row: span 2; padding: .6rem; }
+  .catalog-copy { padding-block: .7rem .15rem; }
+  .catalog-copy h3 { font-size: clamp(1.25rem, 5.7vw, 1.75rem); }
+  .catalog-book .actions { grid-column: 2; justify-content: flex-start; padding-block: .1rem .7rem; }
+  .author-notes { grid-template-columns: 1fr; }
+}
